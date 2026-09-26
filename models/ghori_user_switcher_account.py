@@ -37,12 +37,40 @@ class GhoriUserSwitcherAccount(models.Model):
     ]
 
     @api.model
-    def _ghori_us_account_to_dict(self, record):
+    def _ghori_us_partner_info_by_login(self, logins):
+        """Map lowercased login -> (partner_id, write_date) via ``res.users``.
+
+        Resolved server-side (not from the browser's own login history) so
+        every saved account shows its real avatar, not just ones this
+        browser has personally logged into before.
+        """
+        logins = [l for l in {(login or "").strip().lower() for login in logins} if l]
+        if not logins:
+            return {}
+        users = self.env["res.users"].sudo().search([("login", "in", logins)])
+        return {
+            (u.login or "").strip().lower(): (u.partner_id.id, u.partner_id.write_date)
+            for u in users
+            if u.partner_id
+        }
+
+    @api.model
+    def _ghori_us_account_to_dict(self, record, partner_info=None):
+        partner_info = partner_info or {}
+        partner_id, partner_write_date = partner_info.get(
+            (record.target_login or "").strip().lower(), (False, False)
+        )
         return {
             "id": record.id,
             "login": record.target_login or "",
             "label": record.label or record.target_login or "",
             "color": record.color or "",
+            "partnerId": partner_id,
+            "partnerWriteDate": (
+                fields.Datetime.to_string(partner_write_date)
+                if partner_write_date
+                else False
+            ),
             "lastSwitchedOn": (
                 fields.Datetime.to_string(record.last_switched_on)
                 if record.last_switched_on
@@ -54,8 +82,13 @@ class GhoriUserSwitcherAccount(models.Model):
     def ghori_us_load(self):
         """Return the current user's saved accounts ordered MRU-first."""
         records = self.search([("owner_user_id", "=", self.env.user.id)])
+        partner_info = self._ghori_us_partner_info_by_login(
+            records.mapped("target_login")
+        )
         return {
-            "accounts": [self._ghori_us_account_to_dict(rec) for rec in records],
+            "accounts": [
+                self._ghori_us_account_to_dict(rec, partner_info) for rec in records
+            ],
         }
 
     @api.model

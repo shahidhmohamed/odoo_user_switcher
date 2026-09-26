@@ -233,13 +233,19 @@ function enrichAccountAvatar(account) {
     if (account.isReturn) {
         return { ...account };
     }
+    // The server (ghori_us_load) already resolves partnerId/partnerWriteDate
+    // by login via res.users — real for every saved account, not just ones
+    // this browser has personally logged into before. Only fall back to the
+    // browser's own session info / MRU login history when the server value
+    // is missing (e.g. the "return to admin" synthetic card, or a login that
+    // no longer matches an active user).
     let partnerId = account.partnerId;
     let partnerWriteDate = account.partnerWriteDate;
 
     if (loginsMatch(account.login, currentLogin())) {
-        partnerId = user.partnerId;
-        partnerWriteDate = user.writeDate;
-    } else {
+        partnerId = partnerId || user.partnerId;
+        partnerWriteDate = partnerWriteDate || user.writeDate;
+    } else if (!partnerId) {
         const match = lastConnectedByLogin().get(normalizeLogin(account.login));
         if (match?.partnerId) {
             partnerId = match.partnerId;

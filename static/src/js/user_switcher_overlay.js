@@ -29,6 +29,7 @@ export class UserSwitcherOverlay extends Component {
             userSearchLoading: false,
             userSearchOpen: false,
             userSearchSelectedIndex: 0,
+            cardFilterTerm: "",
         });
         this._userSearchTimer = null;
 
@@ -66,6 +67,15 @@ export class UserSwitcherOverlay extends Component {
                 }
             },
             () => [this.us.mode]
+        );
+
+        useEffect(
+            () => {
+                if (!this.us.isOpen) {
+                    this.state.cardFilterTerm = "";
+                }
+            },
+            () => [this.us.isOpen]
         );
 
         useEffect(
@@ -108,7 +118,23 @@ export class UserSwitcherOverlay extends Component {
     }
 
     get cards() {
-        return this.us.displayAccounts;
+        const term = this.state.cardFilterTerm.trim().toLowerCase();
+        if (!term) {
+            return this.us.displayAccounts;
+        }
+        return this.us.displayAccounts.filter((card) => {
+            if (card.isReturn) {
+                return true;
+            }
+            const label = (card.label || "").toLowerCase();
+            const login = (card.login || "").toLowerCase();
+            return label.includes(term) || login.includes(term);
+        });
+    }
+
+    onCardFilterInput(ev) {
+        this.state.cardFilterTerm = ev.target.value || "";
+        this.switcher.state.selectedIndex = 0;
     }
 
     get selectedIndex() {

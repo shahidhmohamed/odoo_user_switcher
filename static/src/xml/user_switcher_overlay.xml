@@ -25,6 +25,17 @@
                                 <strong>Return</strong> below (or press Enter) to go back.
                             </span>
                         </div>
+                        <div t-if="!us.impersonating" class="ghori-us-filter">
+                            <i class="fa fa-search ghori-us-filter-icon" aria-hidden="true"/>
+                            <input type="text" class="ghori-us-filter-input"
+                                   placeholder="Search accounts by name or login"
+                                   autocomplete="off"
+                                   t-att-value="state.cardFilterTerm"
+                                   t-on-input="onCardFilterInput"/>
+                        </div>
+                        <div t-if="!us.impersonating and state.cardFilterTerm.trim() and !cards.length" class="ghori-us-filter-empty">
+                            No accounts match “<t t-esc="state.cardFilterTerm"/>”.
+                        </div>
                         <div class="ghori-us-carousel" t-ref="carousel">
                             <div class="ghori-us-carousel-track">
                                 <t t-foreach="cards" t-as="card" t-key="card.id">
