@@ -78,6 +78,18 @@ export class UserSwitcherOverlay extends Component {
             () => [this.us.isOpen]
         );
 
+        // Back on the account list (Esc or Cancel from add / edit / password):
+        // clear the search so every account shows again.
+        useEffect(
+            () => {
+                if (this.us.mode === "picker" && this.state.cardFilterTerm) {
+                    this.state.cardFilterTerm = "";
+                    this.switcher.state.selectedIndex = 0;
+                }
+            },
+            () => [this.us.mode]
+        );
+
         useEffect(
             () => {
                 if (this.us.mode === "add" || this.us.mode === "edit") {
@@ -153,6 +165,13 @@ export class UserSwitcherOverlay extends Component {
         if (this.us.mode === "add" || this.us.mode === "edit") {
             const input = this.panelRef.el?.querySelector("input.o_input");
             input?.focus({ preventScroll: true });
+            return;
+        }
+        // Account list: put the cursor in the search box so the user can type
+        // straight away. Arrows, Enter and Esc still work from there.
+        const filterInput = this.panelRef.el?.querySelector(".ghori-us-filter-input");
+        if (filterInput) {
+            filterInput.focus({ preventScroll: true });
             return;
         }
         this.panelRef.el?.focus({ preventScroll: true });

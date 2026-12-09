@@ -203,8 +203,8 @@
                         <span><kbd>←</kbd><kbd>→</kbd> browse</span>
                         <span><kbd>Enter</kbd> switch</span>
                         <span><kbd>Esc</kbd> close</span>
-                        <span t-if="us.canManageAccounts"><kbd>N</kbd> new account</span>
-                        <span t-if="us.canManageAccounts"><kbd>E</kbd> edit account</span>
+                        <span t-if="us.canManageAccounts"><kbd t-esc="isMac ? '⌥N' : 'Alt+N'"/> new account</span>
+                        <span t-if="us.canManageAccounts"><kbd t-esc="isMac ? '⌥E' : 'Alt+E'"/> edit account</span>
                     </div>
                 </div>
             </div>

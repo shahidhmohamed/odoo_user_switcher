@@ -36,7 +36,9 @@ Press the same shortcut again to **close** the switcher.
 | `←` `→` or `↑` `↓` | Move between accounts |
 | `Tab` / `Shift` + `Tab` | Next / previous account |
 | `Enter` | Sign in to selected account |
-| `N` or `+` | Open **Add account** form |
+| Type a name | Filter accounts (the search box has the cursor when the switcher opens) |
+| `Option` + `N` (Mac) / `Alt` + `N` (Windows) | Open **Add account** form |
+| `Option` + `E` (Mac) / `Alt` + `E` (Windows) | Edit the selected account |
 | `Esc` | Close switcher |
 
 Click a card to select it. Click a saved account again to switch.

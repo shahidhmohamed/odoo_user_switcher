@@ -758,6 +758,38 @@ export const userSwitcherService = {
                 return;
             }
 
+            // Option+N / Alt+N = new account, Option+E / Alt+E = edit account.
+            // They work while the search box has the cursor. Cmd+N / Ctrl+N cannot
+            // be used: the browser keeps it for "new window". Match ev.code because
+            // on a Mac Option+N types "˜" instead of "n".
+            const altOnly = ev.altKey && !ev.ctrlKey && !ev.metaKey;
+            if (userSwitcherState.canManageAccounts && altOnly && ev.code === "KeyN") {
+                stopKey(ev);
+                userSwitcherState.mode = "add";
+                userSwitcherState.editAccountId = null;
+                userSwitcherState.error = "";
+                return;
+            }
+            if (userSwitcherState.canManageAccounts && altOnly && ev.code === "KeyE") {
+                stopKey(ev);
+                const entry = selectedEntry();
+                if (entry && !entry.isReturn) {
+                    userSwitcherState.mode = "edit";
+                    userSwitcherState.editAccountId = entry.id;
+                    userSwitcherState.error = "";
+                }
+                return;
+            }
+
+            // Typing in the account search box: letters (n, e, +) are text, not
+            // shortcuts. Arrows, Enter and Tab still browse and switch.
+            const typingInFilter =
+                document.activeElement instanceof HTMLInputElement &&
+                document.activeElement.classList.contains("ghori-us-filter-input");
+            if (typingInFilter && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+                return;
+            }
+
             if (ev.key === "Tab") {
                 stopKey(ev);
                 selectRelative(ev.shiftKey ? -1 : 1);
@@ -814,6 +846,8 @@ export const userSwitcherService = {
                     userSwitcherState.mode === "password"
                 ) {
                     focusFirstInOverlay(currentOverlay);
+                } else if (currentOverlay.querySelector(".ghori-us-filter-input")) {
+                    currentOverlay.querySelector(".ghori-us-filter-input").focus({ preventScroll: true });
                 } else {
                     getOverlayPanel()?.focus({ preventScroll: true });
                 }
